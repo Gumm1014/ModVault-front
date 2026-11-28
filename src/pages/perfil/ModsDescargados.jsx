@@ -1,16 +1,13 @@
 import Tarjeta_mod from "../../components/Tarjeta_mod/Tarjeta_mod"
 import Paginacion from "../../components/Paginacion/Paginacion"
 import { Link } from "wouter"
+import Barra_usuario from "../../components/barra_usuario/Barra_usuario"
 import "./Perfil.css"
 
 function Perfil() {
     return (
         <>
-            <div className="perfil__barra">
-                <h2 className="perfil__usuario">user1014</h2>
-                <button className="perfil__cerrar" type="button">Cerrar Sesión</button>
-            </div>
-
+            <Barra_usuario />
             <div className="perfil__contenido">
                 <nav className="perfil__tabs">
                     <Link href="/perfil" className="perfil__tab">Mis Mods</Link>

@@ -1,7 +1,42 @@
-import { Link } from "wouter"
+import { useState } from "react"
+import { Link, useLocation } from "wouter"
+import api from "../../services/api";
 import "./Auth.css"
 
 function Registro() {
+    const [nombre, setNombre] = useState("")
+    const [correo, setCorreo] = useState("")
+    const [contrasena, setContrasena] = useState("")
+    const [confirmar, setConfirmar] = useState("")
+    const [error, setError] = useState("")
+    const [verContrasena, setVerContrasena] = useState(false)
+    const [verConfirmar, setVerConfirmar] = useState(false)
+
+    const [location, setLocation] = useLocation()
+
+    const manejarRegistro = () => {
+        setError("")
+
+        if (!nombre || !correo || !contrasena || !confirmar) {
+            setError("Completá todos los campos")
+            return
+        }
+
+        if (contrasena !== confirmar) {
+            setError("Las contraseñas no coinciden")
+            return
+        }
+
+        api.post("/usuarios/registro", { nombre, correo, contrasena })
+            .then(() => {
+                alert("Cuenta creada con éxito")
+                setLocation("/login")
+            })
+            .catch((err) => {
+                setError(err.response?.data?.error || "Error al registrarse")
+            })
+    }
+
     return (
         <div className="auth">
             <form className="auth__tarjeta">
@@ -9,13 +44,25 @@ function Registro() {
 
                 <div className="auth__campo">
                     <label className="auth__etiqueta" htmlFor="registro-usuario">Nombre de usuario</label>
-                    <input className="auth__input" id="registro-usuario" type="text" />
+                    <input
+                        className="auth__input"
+                        id="registro-usuario"
+                        type="text"
+                        value={nombre}
+                        onChange={(e) => setNombre(e.target.value)}
+                    />
                 </div>
 
                 <div className="auth__campo">
                     <label className="auth__etiqueta" htmlFor="registro-correo">Correo electronico</label>
                     <div className="auth__caja">
-                        <input className="auth__input" id="registro-correo" type="email" />
+                        <input
+                            className="auth__input"
+                            id="registro-correo"
+                            type="email"
+                            value={correo}
+                            onChange={(e) => setCorreo(e.target.value)}
+                        />
                         <img className="auth__icono" src="/icons/correo-icon.svg" alt="" />
                     </div>
                 </div>
@@ -23,9 +70,15 @@ function Registro() {
                 <div className="auth__campo">
                     <label className="auth__etiqueta" htmlFor="registro-contrasena">Contraseña</label>
                     <div className="auth__caja">
-                        <input className="auth__input" id="registro-contrasena" type="password" />
-                        <button className="auth__icono" type="button" aria-label="Mostrar contraseña">
-                            <img src="/icons/ojo-cerrado-icon.svg" alt="" />
+                        <input
+                            className="auth__input"
+                            id="registro-contrasena"
+                            type={verContrasena ? "text" : "password"}
+                            value={contrasena}
+                            onChange={(e) => setContrasena(e.target.value)}
+                        />
+                        <button className="auth__icono" type="button" aria-label="Mostrar contraseña" onClick={() => setVerContrasena(!verContrasena)}>
+                            <img src={verContrasena ? "/icons/ojo-abierto-icon.svg" : "/icons/ojo-cerrado-icon.svg"}/>
                         </button>
                     </div>
                 </div>
@@ -33,14 +86,22 @@ function Registro() {
                 <div className="auth__campo">
                     <label className="auth__etiqueta" htmlFor="registro-confirmar">Confirmar contraseña</label>
                     <div className="auth__caja">
-                        <input className="auth__input" id="registro-confirmar" type="password" />
-                        <button className="auth__icono" type="button" aria-label="Mostrar contraseña">
-                            <img src="/icons/ojo-cerrado-icon.svg" alt="" />
+                        <input
+                            className="auth__input"
+                            id="registro-confirmar"
+                            type={verConfirmar ? "text" : "password"}
+                            value={confirmar}
+                            onChange={(e) => setConfirmar(e.target.value)}
+                        />
+                        <button className="auth__icono" type="button" aria-label="Mostrar contraseña" onClick={() => setVerConfirmar(!verConfirmar)}>
+                            <img src={verConfirmar ? "/icons/ojo-abierto-icon.svg" : "/icons/ojo-cerrado-icon.svg"}/>
                         </button>
                     </div>
                 </div>
 
-                <button className="auth__boton" type="button">Registrarse</button>
+                {error && <p className="auth__error">{error}</p>}
+
+                <button className="auth__boton" type="button" onClick={manejarRegistro}>Registrarse</button>
                 <p className="auth__cambio">¿Ya tenes cuenta? <Link href="/login">Inicia sesión</Link></p>
             </form>
         </div>

@@ -4,6 +4,7 @@ import ModFila from "../../components/ModFila/ModFila"
 import { Link } from "wouter"
 import { useState, useEffect } from "react";
 import api from "../../services/api";
+import { ARCHIVOS_URL } from "../../services/api";
 function Home() {
 
     const [mods, setMods] = useState([]);
@@ -69,7 +70,7 @@ function Home() {
 
                 <div className="contenido--juego">
                     {juegos.map((juego) => (
-                        <img src={`http://localhost:3000/archivos/${juego.portada}`} alt="" />
+                        <img src={`${ARCHIVOS_URL}/${juego.portada}`} alt="" />
                     ))}
                 </div>
 
@@ -84,7 +85,7 @@ function Home() {
                     {mods.map((mod) => (
                         <Tarjeta_mod
                             key={mod.id_mod}
-                            imagen={`http://localhost:3000/archivos/${mod.imagen}`}
+                            imagen={`${ARCHIVOS_URL}/${mod.imagen}`}
                             titulo={mod.nombre}
                             juego={mod.nombre_juego}
                             descripcion={mod.descripcion_corta}

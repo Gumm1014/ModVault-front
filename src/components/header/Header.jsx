@@ -1,15 +1,17 @@
 import "./Header.css"
-import { Link } from "wouter"
+import { Link, useLocation } from "wouter"
+import { obtenerUsuario } from "../../services/api";
+
 function Header() {
+  useLocation()
+  const usuario = obtenerUsuario()
 
   return (
-
     <header className="header">
 
       <div className="logo">
         <img src="/logo.png" alt="" />
-        <Link href="/home"><h1><span>Mod</span> Vault</h1></Link>
-
+        <Link href="/"><h1><span>Mod</span> Vault</h1></Link>
       </div>
 
       <button className="hamburguesa">☰</button>
@@ -21,23 +23,27 @@ function Header() {
           <Link href="/mods"><p>Mods</p></Link>
         </div>
 
-        <div className="btn-login-register oculto">
-          <Link href="/registro"><button className="btn-register">Registrarse</button></Link>
-          <Link href="/login"><button className="btn-login">Iniciar Sesión</button></Link>
-        </div>
+        {!usuario && (
+          <div className="btn-login-register">
+            <Link href="/registro"><button className="btn-register">Registrarse</button></Link>
+            <Link href="/login"><button className="btn-login">Iniciar Sesión</button></Link>
+          </div>
+        )}
       </div>
 
-      <Link href="/perfil" className="usuario-header">
-        <div className="usuario-header__avatar">
-          <img src="/icons/perfil-icon.png" alt="" />
-        </div>
-        <p className="usuario-header__nombre">user1014</p>
-      </Link>
+      {usuario && (
+        <Link href="/perfil" className="usuario-header">
+          <div className="usuario-header__avatar">
+            <img src="/icons/perfil-icon.png" alt="" />
+          </div>
+          <p className="usuario-header__nombre">{usuario.nombre}</p>
+        </Link>
+      )}
 
       <button type="button" className="btn-cerrar-busqueda" aria-label="Cancelar búsqueda">
         <img src="/flecha.svg" alt="" />
       </button>
-      
+
       <div className="barra-busqueda">
         <img src="/lupa-icon.svg" alt="" />
         <input type="text" placeholder="Buscar..." />

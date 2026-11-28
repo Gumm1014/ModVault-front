@@ -1,14 +1,12 @@
 import { Link } from "wouter"
 import Paginacion from "../../components/Paginacion/Paginacion"
+import Barra_usuario from "../../components/barra_usuario/Barra_usuario"
 import "./Admin.css"
 
 function PanelJuegos() {
   return (
     <>
-      <div className="admin__barra">
-        <h2 className="admin__titulo">Panel de administrador</h2>
-        <button className="admin__cerrar" type="button">Cerrar Sesión</button>
-      </div>
+      <Barra_usuario titulo={"Panel Administrador"} />
 
       <div className="admin__contenido">
         <nav className="admin__tabs">
