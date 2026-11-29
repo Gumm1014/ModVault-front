@@ -1,9 +1,41 @@
+import { useState, useEffect } from "react"
 import { Link } from "wouter"
+import api, { ARCHIVOS_URL } from "../../services/api"
 import Paginacion from "../../components/Paginacion/Paginacion"
 import Barra_usuario from "../../components/barra_usuario/Barra_usuario"
 import "./Admin.css"
 
 function PanelMods() {
+    const [mods, setMods] = useState([])
+
+    useEffect(() => {
+        traerMods()
+    }, [])
+
+    const traerMods = () => {
+        api.get("/mods")
+            .then((resp) => {
+                setMods(resp.data.mods)
+            })
+            .catch((err) => {
+                console.error(err)
+            })
+    }
+
+    const eliminar = (id) => {
+        if (!confirm("¿Seguro que querés eliminar este mod?")) {
+            return
+        }
+
+        api.delete("/mods/" + id)
+            .then(() => {
+                traerMods()
+            })
+            .catch((err) => {
+                alert(err.response?.data?.error || "Error al eliminar el mod")
+            })
+    }
+
     return (
         <>
             <Barra_usuario titulo={"Panel Administrador"} />
@@ -25,50 +57,27 @@ function PanelMods() {
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td>
-                                    <div className="admin__mod">
-                                        <img src="/mods/mod1.png" alt="" />
-                                        <p>Hunk's axe has been replaced by a diamond axe.</p>
-                                    </div>
-                                </td>
-                                <td>Resident Evil Requiem</td>
-                                <td>user1014</td>
-                                <td><button className="admin__eliminar" type="button">Eliminar</button></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div className="admin__mod">
-                                        <img src="/mods/mod1.png" alt="" />
-                                        <p>Hunk's axe has been replaced by a diamond axe.</p>
-                                    </div>
-                                </td>
-                                <td>Resident Evil Requiem</td>
-                                <td>user1014</td>
-                                <td><button className="admin__eliminar" type="button">Eliminar</button></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div className="admin__mod">
-                                        <img src="/mods/mod1.png" alt="" />
-                                        <p>Hunk's axe has been replaced by a diamond axe.</p>
-                                    </div>
-                                </td>
-                                <td>Resident Evil Requiem</td>
-                                <td>user1014</td>
-                                <td><button className="admin__eliminar" type="button">Eliminar</button></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div className="admin__mod">
-                                        <img src="/mods/mod1.png" alt="" />
-                                        <p>Hunk's axe has been replaced by a diamond axe.</p>
-                                    </div>
-                                </td>
-                                <td>Resident Evil Requiem</td>
-                                <td>user1014</td>
-                                <td><button className="admin__eliminar" type="button">Eliminar</button></td>
-                            </tr>
+                            {mods.map((mod) => (
+                                <tr key={mod.id_mod}>
+                                    <td>
+                                        <div className="admin__mod">
+                                            <img src={`${ARCHIVOS_URL}/${mod.imagen}`} alt="" />
+                                            <p>{mod.nombre}</p>
+                                        </div>
+                                    </td>
+                                    <td>{mod.nombre_juego}</td>
+                                    <td>{mod.nombre_usuario}</td>
+                                    <td>
+                                        <button
+                                            className="admin__eliminar"
+                                            type="button"
+                                            onClick={() => eliminar(mod.id_mod)}
+                                        >
+                                            Eliminar
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
                         </tbody>
                     </table>
 
