@@ -3,6 +3,7 @@ import { Link } from "wouter"
 import api, { ARCHIVOS_URL } from "../../services/api"
 import Paginacion from "../../components/Paginacion/Paginacion"
 import Barra_usuario from "../../components/barra_usuario/Barra_usuario"
+import usePaginacion from "../../hooks/usePaginacion"
 import "./Admin.css"
 
 function PanelJuegos() {
@@ -13,6 +14,7 @@ function PanelJuegos() {
   const [portada, setPortada] = useState(null)
   const [icono, setIcono] = useState(null)
   const [encabezado, setEncabezado] = useState(null)
+  const { paginaActual, setPaginaActual, totalPaginas, itemsVisibles } = usePaginacion(juegos, 4)
 
   const cargarJuegos = () => {
     api.get("/juegos")
@@ -116,7 +118,7 @@ function PanelJuegos() {
         <div className="admin__cuerpo">
           <section>
             <div className="admin__grilla">
-              {juegos.map((juego) => (
+              {itemsVisibles.map((juego) => (
                 <div className="admin__juego" key={juego.id_juego}>
                   <img
                     className="admin__portada"
@@ -128,7 +130,11 @@ function PanelJuegos() {
               ))}
             </div>
 
-            <Paginacion />
+            <Paginacion
+              paginaActual={paginaActual}
+              totalPaginas={totalPaginas}
+              cambiarPagina={setPaginaActual}
+            />
           </section>
 
           <form className="admin__panel">
