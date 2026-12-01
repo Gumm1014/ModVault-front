@@ -222,6 +222,25 @@
     border: 2px solid #723030; 
 }
 
+.ficha-mod__galeria-lista img {
+    cursor: pointer;
+}
+
+.modal-imagen {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-imagen img {
+    max-width: 90%;
+    max-height: 90vh;
+    border-radius: 8px;
+}
 /* Tablet (hasta 1024px) */
 @media (max-width: 1024px) {
     .ficha-mod__galeria-lista img {

@@ -1,8 +1,8 @@
 import "./Tarjeta_mod.css"
-
-function Tarjeta_mod({ imagen, titulo, juego, descripcion, likes, descargas }) {
+import { Link } from "wouter"
+function Tarjeta_mod({ id, imagen, titulo, juego, descripcion, likes, descargas }) {
   return (
-    <div className="mod-tarjeta">
+    <Link href={`/mods/${id}`} className="mod-tarjeta">
       <img className="mod-tarjeta__imagen" src={imagen} alt="" />
 
       <div className="mod-tarjeta__section">
@@ -23,7 +23,7 @@ function Tarjeta_mod({ imagen, titulo, juego, descripcion, likes, descargas }) {
           {descargas}
         </span>
       </div>
-    </div>
+    </Link>
   )
 }
 

@@ -85,6 +85,7 @@ function Home() {
                     {mods.map((mod) => (
                         <Tarjeta_mod
                             key={mod.id_mod}
+                            id={mod.id_mod}
                             imagen={`${ARCHIVOS_URL}/${mod.imagen}`}
                             titulo={mod.nombre}
                             juego={mod.nombre_juego}

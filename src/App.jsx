@@ -26,7 +26,7 @@ function App() {
           <Route path="/" component={Home} />
           <Route path="/juegos" component={Juegos} />
           <Route path="/mods" component={Catalogo} />
-          <Route path="/mods/1" component={DetalleMod} />
+          <Route path="/mods/:id" component={DetalleMod} />
           <Route path="/login" component={Login} />
           <Route path="/registro" component={Registro} />
           <Route path="/subir" component={SubirMod} />
