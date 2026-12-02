@@ -10,7 +10,9 @@ function Catalogo() {
     const { id } = useParams()
     const [juego, setJuego] = useState(null)
     const [mods, setMods] = useState([])
-    const { paginaActual, setPaginaActual, totalPaginas, itemsVisibles } = usePaginacion(mods, 6)
+    const [orden, setOrden] = useState("Por defecto")
+    const [categorias, setCategorias] = useState([])
+    const [categoriasElegidas, setCategoriasElegidas] = useState([])
 
     useEffect(() => {
         if (id) {
@@ -30,6 +32,36 @@ function Catalogo() {
         }
     }, [id])
 
+    useEffect(() => {
+        api.get("/categorias")
+            .then((res) => setCategorias(res.data.categorias))
+            .catch((err) => console.error(err))
+    }, [])
+
+    let modsFiltrados = mods
+    if (categoriasElegidas.length > 0) {
+        modsFiltrados = mods.filter((mod) => categoriasElegidas.includes(mod.id_categoria))
+    }
+
+    const modsOrdenados = [...modsFiltrados]
+    if (orden === "descargas") {
+        modsOrdenados.sort((a, b) => b.descargas - a.descargas)
+    }
+    if (orden === "likes") {
+        modsOrdenados.sort((a, b) => b.likes - a.likes)
+    }
+
+    const { paginaActual, setPaginaActual, totalPaginas, itemsVisibles } = usePaginacion(modsOrdenados, 6)
+
+    const cambiarCategoria = (idCategoria) => {
+        if (categoriasElegidas.includes(idCategoria)) {
+            setCategoriasElegidas(categoriasElegidas.filter((c) => c !== idCategoria))
+        } else {
+            setCategoriasElegidas([...categoriasElegidas, idCategoria])
+        }
+        setPaginaActual(1)
+    }
+
     return (
         <>
             {juego && (
@@ -43,7 +75,7 @@ function Catalogo() {
                         <div className="catalogo-mods__hero-texto">
                             <h2 className="catalogo-mods__hero-titulo">{juego.nombre}</h2>
                             <p className="catalogo-mods__hero-descripcion">
-                                – Explora los mods creados por la comunidad para {juego.nombre}
+                                - Explora los mods creados por la comunidad para {juego.nombre}
                             </p>
                         </div>
                     </div>
@@ -55,10 +87,17 @@ function Catalogo() {
                 <aside className="catalogo-mods__filtros">
                     <div className="catalogo-mods__bloque-orden">
                         <div className="catalogo-mods__orden-caja">
-                            <select className="catalogo-mods__orden">
-                                <option>Ordenar: Aleatorio</option>
-                                <option>Ordenar: Descargas</option>
-                                <option>Ordenar: Likes</option>
+                            <select
+                                className="catalogo-mods__orden"
+                                value={orden}
+                                onChange={(e) => {
+                                    setOrden(e.target.value)
+                                    setPaginaActual(1)
+                                }}
+                            >
+                                <option value="Por defecto">Ordenar: Por defecto</option>
+                                <option value="descargas">Ordenar: Descargas</option>
+                                <option value="likes">Ordenar: Likes</option>
                             </select>
                             <img className="catalogo-mods__orden-flecha" src="/flecha-icon.svg" alt="" />
                         </div>
@@ -67,27 +106,30 @@ function Catalogo() {
                     <div className="catalogo-mods__bloque-categorias">
                         <h3 className="catalogo-mods__categorias-titulo">Categoría</h3>
                         <div className="catalogo-mods__categorias-lista">
-                            <label className="catalogo-mods__opcion"><input type="checkbox" />Audio</label>
-                            <label className="catalogo-mods__opcion"><input type="checkbox" />Armas</label>
-                            <label className="catalogo-mods__opcion"><input type="checkbox" />Enemigos</label>
-                            <label className="catalogo-mods__opcion"><input type="checkbox" />Gameplay</label>
-                            <label className="catalogo-mods__opcion"><input type="checkbox" />Outfits</label>
-                            <label className="catalogo-mods__opcion"><input type="checkbox" />Texturas</label>
-                            <label className="catalogo-mods__opcion"><input type="checkbox" />Personajes</label>
+                            {categorias.map((cat) => (
+                                <label key={cat.id_categoria} className="catalogo-mods__opcion">
+                                    <input
+                                        type="checkbox"
+                                        checked={categoriasElegidas.includes(cat.id_categoria)}
+                                        onChange={() => cambiarCategoria(cat.id_categoria)}
+                                    />
+                                    {cat.nombre}
+                                </label>
+                            ))}
                         </div>
                     </div>
                 </aside>
 
                 <div className="catalogo-mods__contenido">
                     <div className="catalogo-mods__grilla">
-                        {mods.map((mod) => (
+                        {itemsVisibles.map((mod) => (
                             <Tarjeta_mod
                                 key={mod.id_mod}
                                 id={mod.id_mod}
                                 imagen={`${ARCHIVOS_URL}/${mod.imagen}`}
                                 titulo={mod.nombre}
                                 juego={mod.nombre_juego}
-                                descripcion={mod.descripcion}
+                                descripcion={mod.descripcion_corta}
                                 likes={mod.likes}
                                 descargas={mod.descargas}
                             />
