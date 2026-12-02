@@ -187,7 +187,30 @@
     width: 24px;
     height: auto;
 }
+.ficha-mod__boton-icono {
+    background: none;
+    border: none;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
 
+.ficha-mod__boton-icono:hover {
+    transform: scale(1.15);
+    opacity: 0.85;
+}
+
+.ficha-mod__boton-icono:active {
+    transform: scale(0.95);
+}
+
+.ficha-mod__aviso-like {
+    font-size: 0.85em;
+    color: #b7aedf;
+    font-weight: 500;
+}
 /* --- Acciones del Propietario --- */
 
 .ficha-mod__acciones-propietario {

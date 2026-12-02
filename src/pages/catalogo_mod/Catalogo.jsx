@@ -1,19 +1,54 @@
+import { useState, useEffect } from "react"
+import { useParams } from "wouter"
+import api, { ARCHIVOS_URL } from "../../services/api"
 import Tarjeta_mod from "../../components/Tarjeta_mod/Tarjeta_mod"
 import Paginacion from "../../components/Paginacion/Paginacion"
+import usePaginacion from "../../hooks/usePaginacion"
 import "./Catalogo.css"
 
 function Catalogo() {
+    const { id } = useParams()
+    const [juego, setJuego] = useState(null)
+    const [mods, setMods] = useState([])
+    const { paginaActual, setPaginaActual, totalPaginas, itemsVisibles } = usePaginacion(mods, 6)
+
+    useEffect(() => {
+        if (id) {
+            api.get(`/juegos/${id}`)
+                .then((res) => setJuego(res.data.juego))
+                .catch((err) => console.error(err))
+
+            api.get(`/juegos/${id}/mods`)
+                .then((res) => setMods(res.data.mods))
+                .catch((err) => console.error(err))
+        } else {
+            setJuego(null)
+
+            api.get("/mods")
+                .then((res) => setMods(res.data.mods))
+                .catch((err) => console.error(err))
+        }
+    }, [id])
+
     return (
         <>
-            <section className="catalogo-mods__hero">
-                <div className="catalogo-mods__hero-encabezado">
-                    <img className="catalogo-mods__hero-imagen" src="/juegos/fondo_juego1.png" alt="" />
-                    <div className="catalogo-mods__hero-texto">
-                        <h2 className="catalogo-mods__hero-titulo">Resident Evil Requiem</h2>
-                        <p className="catalogo-mods__hero-descripcion">– Explora los mods creados por la comunidad para Resident Evil Requiem</p>
+            {juego && (
+                <section className="catalogo-mods__hero">
+                    <div className="catalogo-mods__hero-encabezado">
+                        <img
+                            className="catalogo-mods__hero-imagen"
+                            src={`${ARCHIVOS_URL}/${juego.encabezado}`}
+                            alt={juego.nombre}
+                        />
+                        <div className="catalogo-mods__hero-texto">
+                            <h2 className="catalogo-mods__hero-titulo">{juego.nombre}</h2>
+                            <p className="catalogo-mods__hero-descripcion">
+                                – Explora los mods creados por la comunidad para {juego.nombre}
+                            </p>
+                        </div>
                     </div>
-                </div>
-            </section>
+                </section>
+            )}
 
             <div className="catalogo-mods">
 
@@ -45,20 +80,28 @@ function Catalogo() {
 
                 <div className="catalogo-mods__contenido">
                     <div className="catalogo-mods__grilla">
-                        <Tarjeta_mod imagen="/mods/mod1.png" titulo="Hunk's axe has been replaced by a diamond axe." juego="Resident Evil: Requiem" descripcion="Leon reads Emily's appearance. Any mod that alters Emily's appearance will affect this mod." likes={26} descargas={153} />
-                        <Tarjeta_mod imagen="/mods/mod2.png" titulo="Replace Leon to Emily" juego="Resident Evil: Requiem" descripcion="Leon reads Emily's appearance. Any mod that alters Emily's appearance will affect this mod." likes={26} descargas={153} />
-                        <Tarjeta_mod imagen="/mods/mod2.png" titulo="Replace Leon to Emily" juego="Resident Evil: Requiem" descripcion="Leon reads Emily's appearance. Any mod that alters Emily's appearance will affect this mod." likes={26} descargas={153} />
-                        <Tarjeta_mod imagen="/mods/mod2.png" titulo="Replace Leon to Emily" juego="Resident Evil: Requiem" descripcion="Leon reads Emily's appearance. Any mod that alters Emily's appearance will affect this mod." likes={26} descargas={153} />
-                        <Tarjeta_mod imagen="/mods/mod2.png" titulo="Replace Leon to Emily" juego="Resident Evil: Requiem" descripcion="Leon reads Emily's appearance. Any mod that alters Emily's appearance will affect this mod." likes={26} descargas={153} />
-                        <Tarjeta_mod imagen="/mods/mod2.png" titulo="Replace Leon to Emily" juego="Resident Evil: Requiem" descripcion="Leon reads Emily's appearance. Any mod that alters Emily's appearance will affect this mod." likes={26} descargas={153} />
-                        <Tarjeta_mod imagen="/mods/mod2.png" titulo="Replace Leon to Emily" juego="Resident Evil: Requiem" descripcion="Leon reads Emily's appearance. Any mod that alters Emily's appearance will affect this mod." likes={26} descargas={153} />
+                        {mods.map((mod) => (
+                            <Tarjeta_mod
+                                key={mod.id_mod}
+                                id={mod.id_mod}
+                                imagen={`${ARCHIVOS_URL}/${mod.imagen}`}
+                                titulo={mod.nombre}
+                                juego={mod.nombre_juego}
+                                descripcion={mod.descripcion}
+                                likes={mod.likes}
+                                descargas={mod.descargas}
+                            />
+                        ))}
                     </div>
 
-                    <Paginacion />
+                    <Paginacion
+                        paginaActual={paginaActual}
+                        totalPaginas={totalPaginas}
+                        cambiarPagina={setPaginaActual}
+                    />
                 </div>
 
             </div>
-
         </>
     )
 }

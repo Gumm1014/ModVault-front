@@ -12,6 +12,7 @@ function DetalleMod() {
     const [imagenAmpliada, setImagenAmpliada] = useState(null)
     const usuario = obtenerUsuario()
     const [location, setLocation] = useLocation()
+    const [avisoLike, setAvisoLike] = useState("")
 
     const cargarImagenes = () => {
         api.get(`/mods/${id}/imagenes`)
@@ -53,7 +54,7 @@ function DetalleMod() {
             return
         }
 
-        api.get(`/mods/${mod.id_mod}/descargar`, { responseType: "blob" })
+        api.get(`/mods/${id}/descargar`, { responseType: "blob" })
             .then((res) => {
                 const url = window.URL.createObjectURL(res.data)
                 const enlace = document.createElement("a")
@@ -66,6 +67,27 @@ function DetalleMod() {
                 alert(err.response?.status)
             })
     }
+
+    const manejarLike = () => {
+        if (!usuario) {
+            alert("Se requiere iniciar sesión para dar me gusta")
+            setLocation("/login")
+            return
+        }
+
+        api.post(`/mods/${id}/like`)
+            .then((res) => {
+                setMod({ ...mod, likes: res.data.likes })
+                if (res.data.le_gusta) {
+                    setAvisoLike("¡Te gusta!")
+                } else {
+                    setAvisoLike("Quitado")
+                }
+                setTimeout(() => setAvisoLike(""), 2000)
+            })
+            .catch((err) => console.error(err))
+    }
+    
     return (
         <>
             <section className="ficha-mod__hero">
@@ -79,10 +101,15 @@ function DetalleMod() {
                         <h2 className="ficha-mod__hero-titulo">{mod.nombre}</h2>
                         <div className="ficha-mod__hero-datos">
                             <span className="ficha-mod__hero-dato">
-                                <img src="/like-icon.svg" alt="" />{mod.likes}
+                                <button type="button" onClick={manejarLike} className="ficha-mod__boton-icono" title="Dar me gusta" >
+                                    <img src="/like-icon.svg" alt="Me gusta" />
+                                </button>
+                                {mod.likes} Me gustas
+                                {avisoLike && <span className="ficha-mod__aviso-like">{avisoLike}</span>}
                             </span>
+
                             <span className="ficha-mod__hero-dato">
-                                <img src="/descarga-icon.svg" alt="" />{mod.descargas}
+                                <img src="/descarga-icon.svg" alt="" />{mod.descargas} Descargas
                             </span>
                         </div>
                     </div>
