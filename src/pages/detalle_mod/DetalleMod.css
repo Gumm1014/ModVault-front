@@ -181,12 +181,15 @@
     font-size: 1.1rem;
     padding: 13px 46px 13px 40px;
     cursor: pointer;
+    text-decoration: none;
+    justify-content: center;
 }
 
 .ficha-mod__boton img {
     width: 24px;
     height: auto;
 }
+
 .ficha-mod__boton-icono {
     background: none;
     border: none;
@@ -211,6 +214,7 @@
     color: #b7aedf;
     font-weight: 500;
 }
+
 /* --- Acciones del Propietario --- */
 
 .ficha-mod__acciones-propietario {
@@ -231,7 +235,7 @@
 .ficha-mod__boton--ancho {
     width: 100%;
     justify-content: center;
-    padding: 10px; 
+    padding: 10px;
     font-size: 1.15rem;
 }
 
@@ -241,8 +245,8 @@
 }
 
 .ficha-mod__boton--peligro {
-    background-color: #893A3A; 
-    border: 2px solid #723030; 
+    background-color: #893A3A;
+    border: 2px solid #723030;
 }
 
 .ficha-mod__galeria-lista img {
@@ -264,6 +268,7 @@
     max-height: 90vh;
     border-radius: 8px;
 }
+
 /* Tablet (hasta 1024px) */
 @media (max-width: 1024px) {
     .ficha-mod__galeria-lista img {
@@ -289,6 +294,7 @@
 
 /* Celular (hasta 768px) */
 @media (max-width: 768px) {
+
     /* Hero */
     .ficha-mod__hero {
         min-height: 195px;

@@ -18,7 +18,6 @@ function Home() {
     const traerMods = () => {
         api.get("/mods")
             .then((resp) => {
-                console.log(resp.data);
                 setMods(resp.data.mods);
             })
             .catch((error) => {
@@ -29,7 +28,6 @@ function Home() {
     const traerJuegos = () => {
         api.get("/juegos")
             .then((resp) => {
-                console.log(resp.data);
                 setJuegos(resp.data.juegos);
             })
             .catch((error) => {

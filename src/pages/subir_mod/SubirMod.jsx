@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
-import api from "../../services/api"
+import api, { ARCHIVOS_URL, obtenerUsuario } from "../../services/api"
 import Tarjeta_mod from "../../components/Tarjeta_mod/Tarjeta_mod"
+import { Link, useParams, useLocation } from "wouter"
 import "./SubirMod.css"
 
 function SubirMod() {
@@ -17,7 +18,14 @@ function SubirMod() {
   const [archivoMod, setArchivoMod] = useState(null)
   const [textoEtiqueta, setTextoEtiqueta] = useState("")
   const [etiquetas, setEtiquetas] = useState([])
+  const [encabezadoActual, setEncabezadoActual] = useState("")
+  const [archivoActual, setArchivoActual] = useState("")
+  const [imagenesActuales, setImagenesActuales] = useState([])
 
+  const [location, setLocation] = useLocation()
+  const usuario = obtenerUsuario()
+
+  const { id } = useParams()
   useEffect(() => {
     api.get("/juegos")
       .then((res) => setJuegos(res.data.juegos))
@@ -27,6 +35,36 @@ function SubirMod() {
       .then((res) => setCategorias(res.data.categorias))
       .catch((err) => console.error(err))
   }, [])
+
+  useEffect(() => {
+    if (id) {
+      api.get(`/mods/${id}`)
+        .then((res) => {
+          const mod = res.data.mod
+          setNombre(mod.nombre)
+          setVersion(mod.version)
+          setIdJuego(String(mod.id_juego))
+          setIdCategoria(String(mod.id_categoria))
+          setDescripcionCorta(mod.descripcion_corta)
+          setDescripcionLarga(mod.descripcion_larga)
+          setEncabezadoActual(mod.encabezado)
+          setArchivoActual(mod.archivo)
+        })
+        .catch((err) => console.error(err))
+
+      api.get(`/mods/${id}/imagenes`)
+        .then((res) => {
+          setImagenesActuales(res.data.imagenes)
+        })
+        .catch((err) => console.error(err))
+
+      api.get(`/mods/${id}/etiquetas`)
+        .then((res) => {
+          setEtiquetas(res.data.etiquetas.map((e) => e.nombre || e))
+        })
+        .catch((err) => console.error(err))
+    }
+  }, [id])
 
   const manejarEncabezado = (e) => {
     const archivo = e.target.files[0]
@@ -47,6 +85,35 @@ function SubirMod() {
 
   const quitarImagen = (indice) => {
     setImagenes(imagenes.filter((_, i) => i !== indice))
+  }
+
+  const borrarImagenActual = async (idImagen) => {
+    try {
+      await api.delete(`/mods/${id}/imagenes/${idImagen}`)
+      setImagenesActuales(imagenesActuales.filter((img) => img.id_imagen !== idImagen))
+    } catch (err) {
+      console.error(err)
+      alert(err.response?.data?.error || "Error al eliminar la imagen")
+    }
+  }
+
+  const editarImagenActual = async (idImagen, e) => {
+    const archivo = e.target.files[0]
+    if (!archivo) return
+
+    try {
+      const formData = new FormData()
+      formData.append("imagen", archivo)
+
+      await api.put(`/mods/${id}/imagenes/${idImagen}`, formData)
+
+      const res = await api.get(`/mods/${id}/imagenes`)
+      setImagenesActuales(res.data.imagenes)
+      e.target.value = ""
+    } catch (err) {
+      console.error(err)
+      alert(err.response?.data?.error || "Error al editar la imagen")
+    }
   }
 
   const manejarArchivoMod = (e) => {
@@ -77,78 +144,107 @@ function SubirMod() {
   }
 
   let imagenVista = "/vacio.svg"
-  if (imagenes.length > 0) {
+  if (imagenesActuales.length > 0) {
+    imagenVista = `${ARCHIVOS_URL}/${imagenesActuales[0].ruta}`
+  } else if (imagenes.length > 0) {
     imagenVista = URL.createObjectURL(imagenes[0])
   }
 
+
+  const hayImagenes = imagenesActuales.length > 0 || imagenes.length > 0
   let claseZonaGaleria = "subir-mod__zona"
-  if (imagenes.length > 0) {
+  if (hayImagenes) {
     claseZonaGaleria = "subir-mod__zona subir-mod__zona--con-galeria"
+  }
+  // -
+  const armarFormDataMod = () => {
+    const formData = new FormData()
+    formData.append("nombre", nombre)
+    formData.append("version", version)
+    formData.append("descripcion_corta", descripcionCorta)
+    formData.append("descripcion_larga", descripcionLarga)
+    formData.append("id_categoria", idCategoria)
+    formData.append("id_juego", idJuego)
+
+    if (archivoMod) formData.append("archivo", archivoMod)
+    if (encabezado) formData.append("encabezado", encabezado)
+    if (id || etiquetas.length > 0) formData.append("etiquetas", etiquetas.join(","))
+
+    return formData
+  }
+
+  const subirImagenesNuevas = async (idMod) => {
+    if (imagenes.length === 0) return
+
+    const formData = new FormData()
+    imagenes.forEach((archivo) => formData.append("imagenes", archivo))
+    await api.post(`/mods/${idMod}/imagenes`, formData)
   }
 
   const manejarSubir = async () => {
-    if (
-      !nombre ||
-      !version ||
-      !idJuego ||
-      !idCategoria ||
-      !descripcionCorta ||
-      !descripcionLarga ||
-      !archivoMod ||
-      !encabezado
-    ) {
-      alert("Completá todos los campos obligatorios (incluyendo encabezado y archivo)")
+    if (!nombre || !version || !idJuego || !idCategoria || !descripcionCorta || !descripcionLarga) {
+      alert("Completá todos los campos obligatorios")
+      return
+    }
+    if (!id && (!archivoMod || !encabezado)) {
+      alert("Falta subir el encabezado y el archivo del mod")
       return
     }
 
     try {
-      const formDataMod = new FormData()
-      formDataMod.append("nombre", nombre)
-      formDataMod.append("version", version)
-      formDataMod.append("descripcion_corta", descripcionCorta)
-      formDataMod.append("descripcion_larga", descripcionLarga)
-      formDataMod.append("id_categoria", idCategoria)
-      formDataMod.append("id_juego", idJuego)
-      formDataMod.append("archivo", archivoMod)
-      formDataMod.append("encabezado", encabezado)
+      const formDataMod = armarFormDataMod()
 
-      if (etiquetas.length > 0) {
-        formDataMod.append("etiquetas", etiquetas.join(","))
+      if (id) {
+        await api.put(`/mods/${id}`, formDataMod)
+        await subirImagenesNuevas(id)
+        alert("Mod actualizado correctamente")
+        setLocation("/")
+      } else {
+        const res = await api.post("/mods", formDataMod)
+        await subirImagenesNuevas(res.data.id_mod)
+        alert("Mod subido correctamente")
+        setLocation("/")
       }
 
-      const resMod = await api.post("/mods", formDataMod)
-      const idMod = resMod.data.id_mod
-
-      if (imagenes.length > 0) {
-        const formDataImagenes = new FormData()
-        imagenes.forEach((archivo) => {
-          formDataImagenes.append("imagenes", archivo)
-        })
-
-        await api.post(`/mods/${idMod}/imagenes`, formDataImagenes)
-      }
-
-      alert("Mod subido correctamente")
     } catch (err) {
       console.error(err)
-      alert(err.response?.data?.error || "Error al subir el mod")
+      alert(err.response?.data?.error || "Error al guardar el mod")
     }
   }
+
+  let vistaEncabezado = ""
+  if (encabezado) {
+    vistaEncabezado = URL.createObjectURL(encabezado)
+  } else if (encabezadoActual) {
+    vistaEncabezado = `${ARCHIVOS_URL}/${encabezadoActual}`
+  }
+
+  let nombreArchivoVista = ""
+  if (archivoMod) {
+    nombreArchivoVista = archivoMod.name
+  } else if (archivoActual) {
+    nombreArchivoVista = archivoActual.split("/").pop()
+  }
+
   return (
     <>
       <div className="subir-mod__barra">
-        <h2 className="subir-mod__usuario">user1014</h2>
+        <h2 className="subir-mod__usuario">{usuario?.nombre}</h2>
         <div className="subir-mod__acciones">
-          <button className="subir-mod__cancelar" type="button">Cancelar</button>
+          <Link href="/"><button className="subir-mod__cancelar" type="button">Cancelar</button></Link>
           <button className="subir-mod__subir" type="button" onClick={manejarSubir}>
-            Subir mod
+            {id && "Guardar cambios"}
+            {!id && "Subir mod"}
           </button>
         </div>
       </div>
 
       <div className="subir-mod__cuerpo">
         <form className="subir-mod__formulario">
-          <h2 className="subir-mod__titulo">Subir mod</h2>
+          <h2 className="subir-mod__titulo">
+            {id && "Editar mod"}
+            {!id && "Subir mod"}
+          </h2>
 
           <section className="subir-mod__seccion">
             <h3 className="subir-mod__seccion-titulo">Información del mod</h3>
@@ -244,23 +340,19 @@ function SubirMod() {
 
             <div>
               <p className="subir-mod__etiqueta">
-                Encabezado <span className="subir-mod__opcional">(opcional)</span>
+                Encabezado
               </p>
               <p className="subir-mod__ayuda">Se muestra como un banner en la parte superior de tu ficha de mod</p>
               <label className="subir-mod__zona">
                 <input type="file" accept="image/*" onChange={manejarEncabezado} />
-                {!encabezado && (
+                {!vistaEncabezado && (
                   <>
                     <img src="/icons/mas-icon.svg" alt="" />
                     <span>Agregar imagen</span>
                   </>
                 )}
-                {encabezado && (
-                  <img
-                    className="subir-mod__preview"
-                    src={URL.createObjectURL(encabezado)}
-                    alt="Vista previa del encabezado"
-                  />
+                {vistaEncabezado && (
+                  <img className="subir-mod__preview" src={vistaEncabezado} alt="Vista previa del encabezado" />
                 )}
               </label>
             </div>
@@ -274,19 +366,47 @@ function SubirMod() {
                 <span>Agregar imagen</span>
               </label>
 
-              {imagenes.length > 0 && (
+              {hayImagenes && (
                 <div className="subir-mod__galeria">
+
+                  {imagenesActuales.map((img) => (
+                    <div className="subir-mod__galeria-item" key={img.id_imagen}>
+                      <img src={`${ARCHIVOS_URL}/${img.ruta}`} alt="Imagen del mod" />
+                      <div className="subir-mod__galeria-acciones">
+                        <label className="subir-mod__galeria-editar" aria-label="Editar imagen">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            hidden
+                            onChange={(e) => editarImagenActual(img.id_imagen, e)}
+                          />
+                          ✎
+                        </label>
+                        <button
+                          className="subir-mod__galeria-quitar"
+                          type="button"
+                          onClick={() => borrarImagenActual(img.id_imagen)}
+                          aria-label="Quitar imagen"
+                        >
+                          x
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
                   {imagenes.map((archivo, indice) => (
                     <div className="subir-mod__galeria-item" key={indice}>
-                      <img src={URL.createObjectURL(archivo)} alt={`Imagen ${indice + 1}`} />
-                      <button
-                        className="subir-mod__galeria-quitar"
-                        type="button"
-                        onClick={() => quitarImagen(indice)}
-                        aria-label="Quitar imagen"
-                      >
-                        x
-                      </button>
+                      <img src={URL.createObjectURL(archivo)} alt={`Imagen nueva ${indice + 1}`} />
+                      <div className="subir-mod__galeria-acciones">
+                        <button
+                          className="subir-mod__galeria-quitar"
+                          type="button"
+                          onClick={() => quitarImagen(indice)}
+                          aria-label="Quitar imagen"
+                        >
+                          x
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -301,15 +421,15 @@ function SubirMod() {
               <p className="subir-mod__etiqueta">Archivo</p>
               <label className="subir-mod__zona">
                 <input type="file" onChange={manejarArchivoMod} />
-                {!archivoMod && (
+                {!nombreArchivoVista && (
                   <>
                     <img src="/icons/mas-icon.svg" alt="" />
                     <span>Agregar archivo</span>
                   </>
                 )}
-                {archivoMod && (
+                {nombreArchivoVista && (
                   <div className="subir-mod__archivo-cargado">
-                    <span className="subir-mod__archivo-nombre">{archivoMod.name}</span>
+                    <span className="subir-mod__archivo-nombre">{nombreArchivoVista}</span>
                     <span className="subir-mod__reemplazar">Reemplazar archivo</span>
                   </div>
                 )}
@@ -328,7 +448,7 @@ function SubirMod() {
                         onClick={() => quitarEtiqueta(etiqueta)}
                         aria-label={`Quitar ${etiqueta}`}
                       >
-                        ×
+                        x
                       </button>
                     </span>
                   ))}

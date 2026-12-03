@@ -96,10 +96,6 @@
     line-height: 1.3;
 }
 
-.subir-mod__opcional {
-    margin-left: 8px;
-    font-size: 1.1rem;
-}
 
 .subir-mod__ayuda {
     margin: -4px 0 14px;
@@ -359,6 +355,31 @@
     cursor: pointer;
 }
 
+.subir-mod__galeria-acciones {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+}
+
+.subir-mod__galeria-editar,
+.subir-mod__galeria-quitar {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.75);
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
 /* Tablet (hasta 1024px) */
 @media (max-width: 1024px) {
     .subir-mod__barra {
@@ -446,11 +467,6 @@
     .subir-mod__etiqueta {
         font-size: 0.95rem;
         margin-bottom: 8px;
-    }
-
-    .subir-mod__opcional {
-        font-size: 0.85rem;
-        margin-left: 4px;
     }
 
     .subir-mod__ayuda {

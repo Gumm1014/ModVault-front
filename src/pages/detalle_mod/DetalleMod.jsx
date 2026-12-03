@@ -3,6 +3,7 @@ import { useState, useEffect } from "react"
 import { useParams, useLocation } from "wouter"
 import api, { ARCHIVOS_URL } from "../../services/api"
 import { obtenerUsuario } from "../../services/api";
+import { Link } from "wouter";
 function DetalleMod() {
     const { id } = useParams()
 
@@ -18,7 +19,6 @@ function DetalleMod() {
         api.get(`/mods/${id}/imagenes`)
             .then((res) => {
                 setImagenes(res.data.imagenes)
-                console.log(res.data.imagenes)
             })
             .catch((err) => console.error(err))
     }
@@ -35,7 +35,6 @@ function DetalleMod() {
         api.get(`/mods/${id}`)
             .then((res) => {
                 setMod(res.data.mod)
-                console.log(res.data.mod)
             })
             .catch((err) => console.error(err))
 
@@ -87,7 +86,22 @@ function DetalleMod() {
             })
             .catch((err) => console.error(err))
     }
-    
+
+    const manejarEliminar = () => {
+        const confirmar = window.confirm("¿Seguro que querés eliminar este mod?")
+        if (!confirmar) return
+
+        api.delete(`/mods/${id}`)
+            .then(() => {
+                alert("Mod eliminado")
+                setLocation("/")
+            })
+            .catch((err) => {
+                console.error(err)
+                alert(err.response?.data?.error || "Error al eliminar el mod")
+            })
+    }
+
     return (
         <>
             <section className="ficha-mod__hero">
@@ -169,10 +183,10 @@ function DetalleMod() {
                     {usuario?.id === mod.id_usuario && (
                         <div className="ficha-mod__acciones-propietario">
                             <hr className="ficha-mod__separador" />
-                            <button className="ficha-mod__boton ficha-mod__boton--secundario ficha-mod__boton--ancho">
+                            <Link href={`/editar-mod/${id}`} className="ficha-mod__boton ficha-mod__boton--secundario" ficha-mod__boton--ancho>
                                 Editar
-                            </button>
-                            <button className="ficha-mod__boton ficha-mod__boton--peligro ficha-mod__boton--ancho">
+                            </Link>
+                            <button type="button" onClick={manejarEliminar} className="ficha-mod__boton ficha-mod__boton--peligro ficha-mod__boton--ancho">
                                 Eliminar
                             </button>
                         </div>

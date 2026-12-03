@@ -31,6 +31,7 @@ function App() {
           <Route path="/login" component={Login} />
           <Route path="/registro" component={Registro} />
           <Route path="/subir" component={SubirMod} />
+          <Route path="/editar-mod/:id" component={SubirMod} />
           <Route path="/perfil" component={MisMods} />
           <Route path="/perfil/descargados" component={Descargas} />
           <Route path="/admin" component={PanelJuegos} />
