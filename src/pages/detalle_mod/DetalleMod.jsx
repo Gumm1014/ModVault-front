@@ -183,7 +183,7 @@ function DetalleMod() {
                     {usuario?.id === mod.id_usuario && (
                         <div className="ficha-mod__acciones-propietario">
                             <hr className="ficha-mod__separador" />
-                            <Link href={`/editar-mod/${id}`} className="ficha-mod__boton ficha-mod__boton--secundario" ficha-mod__boton--ancho>
+                            <Link href={`/editar-mod/${id}`} className="ficha-mod__boton ficha-mod__boton--secundario">
                                 Editar
                             </Link>
                             <button type="button" onClick={manejarEliminar} className="ficha-mod__boton ficha-mod__boton--peligro ficha-mod__boton--ancho">
