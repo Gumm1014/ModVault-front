@@ -34,13 +34,15 @@
 .subir-mod__cancelar {
     background: none;
 }
-.subir-mod__cancelar:hover{
+
+.subir-mod__cancelar:hover {
     border: 2px solid #723030;
 }
 
 .subir-mod__subir {
     background-color: #5A5185;
 }
+
 .subir-mod__subir:hover {
     background-color: #232628;
 }
@@ -117,9 +119,11 @@
     color: #FFFFFF;
     font-size: 1.05rem;
 }
+
 .subir-mod__input:focus {
     outline: none;
 }
+
 .subir-mod__input,
 .subir-mod__select {
     height: 50px;
@@ -134,6 +138,7 @@
 .subir-mod__texto--corta {
     height: 120px;
 }
+
 .subir-mod__texto--corta:focus {
     outline: none;
 }
@@ -141,9 +146,11 @@
 .subir-mod__texto--larga {
     height: 180px;
 }
+
 .subir-mod__texto--larga:focus {
     outline: none;
 }
+
 .subir-mod__caja {
     position: relative;
 }
@@ -234,6 +241,124 @@
     line-height: 1.3;
 }
 
+.subir-mod__zona .subir-mod__preview {
+    width: 40%;
+    height: 140px;
+    max-width: 100%;
+    max-height: none;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+    padding: 20px;
+}
+
+.subir-mod__zona--con-galeria {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.subir-mod__galeria {
+    display: flex;
+    gap: 15px;
+    padding: 20px;
+    margin-top: 2px;
+    width: 100%;
+    box-sizing: border-box;
+    background-color: #232628;
+    outline: 2px solid #2F3437;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    overflow-x: auto;
+}
+
+.subir-mod__galeria-item {
+    position: relative;
+    flex-shrink: 0;
+    width: 180px;
+    height: 160px;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.subir-mod__galeria-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.subir-mod__galeria-quitar {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: #ffffff;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.subir-mod__archivo-cargado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 0 30px;
+    box-sizing: border-box;
+}
+
+.subir-mod__archivo-nombre {
+    font-size: 1.1rem;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.subir-mod__reemplazar {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    font-size: 1rem;
+    color: #ffffff;
+    background-color: #3F6379;
+    border-radius: 6px;
+}
+
+.subir-mod__etiquetas-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 23px;
+}
+
+.subir-mod__etiqueta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 6px 15px;
+    font-size: 0.95rem;
+    color: #ffffff;
+    background-color: #8C857B;
+    border-radius: 6px;
+    word-break: break-word;
+}
+
+.subir-mod__etiqueta-quitar {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
 /* Tablet (hasta 1024px) */
 @media (max-width: 1024px) {
     .subir-mod__barra {
@@ -272,6 +397,7 @@
 
 /* Celular (hasta 768px) */
 @media (max-width: 768px) {
+
     /* Barra superior compacta con los botones a lo ancho */
     .subir-mod__barra {
         padding: 14px 20px;
@@ -402,5 +528,42 @@
     .subir-mod__vista-titulo {
         font-size: 1.25rem;
         margin-bottom: 24px;
+    }
+
+    .subir-mod__zona .subir-mod__preview {
+        width: 180px;
+        height: 75px;
+    }
+
+    .subir-mod__galeria {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        padding: 12px;
+        overflow-x: visible;
+    }
+
+    .subir-mod__galeria-item {
+        width: 100%;
+        height: 110px;
+    }
+
+    .subir-mod__galeria-quitar {
+        width: 24px;
+        height: 24px;
+        font-size: 15px;
+    }
+
+    .subir-mod__archivo-cargado {
+        padding: 0 6px;
+    }
+
+    .subir-mod__etiquetas-lista {
+        margin-bottom: 16px;
+    }
+
+    .subir-mod__etiqueta-chip {
+        padding: 5px 12px;
+        font-size: 0.85rem;
     }
 }
