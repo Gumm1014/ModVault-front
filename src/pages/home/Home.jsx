@@ -6,9 +6,10 @@ import { useState, useEffect } from "react";
 import api from "../../services/api";
 import { ARCHIVOS_URL } from "../../services/api";
 function Home() {
-
     const [mods, setMods] = useState([]);
     const [juegos, setJuegos] = useState([]);
+    const [modsHero, setModsHero] = useState([])
+    const [indiceHero, setIndiceHero] = useState(0)
 
     useEffect(() => {
         traerMods();
@@ -19,6 +20,7 @@ function Home() {
         api.get("/mods")
             .then((resp) => {
                 setMods(resp.data.mods);
+                setModsHero(mezclar(resp.data.mods).slice(0, 6))
             })
             .catch((error) => {
                 console.error(error);
@@ -28,32 +30,49 @@ function Home() {
     const traerJuegos = () => {
         api.get("/juegos")
             .then((resp) => {
-                setJuegos(resp.data.juegos);
+                setJuegos(mezclar(resp.data.juegos).slice(0, 4))
             })
             .catch((error) => {
                 console.error(error);
             });
     }
 
+    const masValorados = [...mods].sort((a, b) => b.likes - a.likes).slice(0, 5)
+    const masDescargados = [...mods].sort((a, b) => b.descargas - a.descargas).slice(0, 5)
+    const mezclar = (lista) => {
+        const copia = [...lista]
+        copia.sort(() => Math.random() - 0.5)
+        return copia
+    }
+    const modHero = modsHero[indiceHero]
+
+
     return (
         <div className="home">
             <section className="hero">
                 <div className="hero__contenido">
-                    <div className="hero__principal">
-                        <Link href="/mods/1"><img src="/mods/mod1.png" alt="" /></Link>
-                        <div className="hero__etiquetas">
-                            <span className="hero__etiqueta">Hunk's axe has been replaced by a diamond axe.</span>
-                            <span className="hero__etiqueta">Resident Evil: Requiem</span>
+                    {modHero && (
+                        <div className="hero__principal" key={modHero.id_mod}>
+                            <Link href={`/mods/${modHero.id_mod}`}>
+                                <img src={`${ARCHIVOS_URL}/${modHero.imagen}`} alt="" />
+                            </Link>
+                            <div className="hero__etiquetas">
+                                <span className="hero__etiqueta">{modHero.nombre}</span>
+                                <span className="hero__etiqueta">{modHero.nombre_juego}</span>
+                            </div>
                         </div>
-                    </div>
+                    )}
 
-                    <div className="hero__galeria hero__galeria--apagado">
-                        <img src="/mods/mod1.png" alt="" />
-                        <img src="/mods/mod2.png" alt="" />
-                        <img src="/mods/mod3.png" alt="" />
-                        <img src="/mods/mod4.png" alt="" />
-                        <img src="/mods/mod5.png" alt="" />
-                        <img src="/mods/mod6.png" alt="" />
+                    <div className="hero__galeria hero__galeria">
+                        {modsHero.map((mod, indice) => (
+                            <img
+                                key={mod.id_mod}
+                                src={`${ARCHIVOS_URL}/${mod.imagen}`}
+                                className={indice === indiceHero ? "" : "hero__miniatura--apagada"}
+                                alt={mod.nombre}
+                                onMouseEnter={() => setIndiceHero(indice)}
+                            />
+                        ))}
                     </div>
                 </div>
             </section>
@@ -68,7 +87,9 @@ function Home() {
 
                 <div className="contenido--juego">
                     {juegos.map((juego) => (
-                        <img src={`${ARCHIVOS_URL}/${juego.portada}`} alt="" />
+                        <Link key={juego.id_juego} href={`/juegos/${juego.id_juego}`}>
+                            <img src={`${ARCHIVOS_URL}/${juego.portada}`} alt={juego.nombre} />
+                        </Link>
                     ))}
                 </div>
 
@@ -100,31 +121,42 @@ function Home() {
                 <div className="rankings__contenedor">
 
                     <div className="rankings__columna">
+
                         <h2 className="rankings__titulo">Mods más valorados</h2>
                         <div className="rankings__lista">
-                            <ModFila imagen="/mods/mod1.png" juego="Resident Evil: Requiem" titulo="Hunk's axe has been replaced by a diamond axe." valor={26} icono="/like-icon.svg" />
-                            <ModFila imagen="/mods/mod2.png" juego="Resident Evil: Requiem" titulo="Replace Leon to Emily" valor={26} icono="/like-icon.svg" />
-                            <ModFila imagen="/mods/mod11.png" juego="Fallout 4" titulo="Browning Hi-Power - A New Vegas Classic" valor={26} icono="/like-icon.svg" />
-                            <ModFila imagen="/mods/mod12.png" juego="Red Dead Redemption 2" titulo="WhyEm's DLC" valor={26} icono="/like-icon.svg" />
-                            <ModFila imagen="/mods/mod10.png" juego="Skyrim Special Edition" titulo="Fuz Ro D-oh - Silent Voice" valor={26} icono="/like-icon.svg" />
+                            {masValorados.map((mod) => (
+                                <ModFila
+                                    key={mod.id_mod}
+                                    id={mod.id_mod}
+                                    imagen={`${ARCHIVOS_URL}/${mod.imagen}`}
+                                    juego={mod.nombre_juego}
+                                    titulo={mod.nombre}
+                                    valor={mod.likes}
+                                    icono="/like-icon.svg"
+                                />
+                            ))}
                         </div>
                     </div>
 
                     <div className="rankings__columna">
                         <h2 className="rankings__titulo">Mods más descargados</h2>
                         <div className="rankings__lista">
-                            <ModFila imagen="/mods/mod1.png" juego="Resident Evil: Requiem" titulo="Hunk's axe has been replaced by a diamond axe." valor={26} icono="/descarga-icon.svg" />
-                            <ModFila imagen="/mods/mod2.png" juego="Resident Evil: Requiem" titulo="Replace Leon to Emily" valor={26} icono="/descarga-icon.svg" />
-                            <ModFila imagen="/mods/mod11.png" juego="Fallout 4" titulo="Browning Hi-Power - A New Vegas Classic" valor={26} icono="/descarga-icon.svg" />
-                            <ModFila imagen="/mods/mod12.png" juego="Red Dead Redemption 2" titulo="WhyEm's DLC" valor={26} icono="/descarga-icon.svg" />
-                            <ModFila imagen="/mods/mod10.png" juego="Skyrim Special Edition" titulo="Fuz Ro D-oh - Silent Voice" valor={26} icono="/descarga-icon.svg" />
+                            {masDescargados.map((mod) => (
+                                <ModFila
+                                    key={mod.id_mod}
+                                    id={mod.id_mod}
+                                    imagen={`${ARCHIVOS_URL}/${mod.imagen}`}
+                                    juego={mod.nombre_juego}
+                                    titulo={mod.nombre}
+                                    valor={mod.descargas}
+                                    icono="/descarga-icon.svg"
+                                />
+                            ))}
                         </div>
                     </div>
 
                 </div>
             </section>
-
-
         </div>
     )
 }
