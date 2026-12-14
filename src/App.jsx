@@ -1,5 +1,5 @@
 import './App.css'
-import { Router, Route, Switch } from "wouter"
+import { Router, Route, Switch, useLocation } from "wouter"
 import Header from './components/header/Header'
 import Footer from './components/footer/Footer'
 import Home from './pages/home/Home'
@@ -15,19 +15,23 @@ import PanelJuegos from './pages/admin/PanelJuegos'
 import PanelMods from './pages/admin/PanelMods'
 
 function App() {
+  const [location] = useLocation()
+  const esAuth = location === "/login" || location === "/registro"
   return (
     <div className='App'>
       <Router>
-        <Header />
+        {!esAuth && <Header />}
 
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/juegos" component={Juegos} />
           <Route path="/mods" component={Catalogo} />
-          <Route path="/mods/1" component={DetalleMod} />
+          <Route path="/juegos/:id" component={Catalogo} />
+          <Route path="/mods/:id" component={DetalleMod} />
           <Route path="/login" component={Login} />
           <Route path="/registro" component={Registro} />
           <Route path="/subir" component={SubirMod} />
+          <Route path="/editar-mod/:id" component={SubirMod} />
           <Route path="/perfil" component={MisMods} />
           <Route path="/perfil/descargados" component={Descargas} />
           <Route path="/admin" component={PanelJuegos} />
@@ -39,7 +43,7 @@ function App() {
 
         </Switch>
 
-        <Footer />
+        {!esAuth && <Footer />}
       </Router>
     </div>
   )

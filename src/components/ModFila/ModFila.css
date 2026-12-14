@@ -4,6 +4,8 @@
     align-items: flex-start;
     font-family: "DM Sans", sans-serif;
     text-align: left;
+    text-decoration: none; 
+    color: inherit;
 }
 
 .mod-fila__imagen {

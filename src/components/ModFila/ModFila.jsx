@@ -1,8 +1,8 @@
 import "./ModFila.css"
-
-function ModFila({ imagen, juego, titulo, valor, icono }) {
+import { Link } from "wouter"
+function ModFila({ id, imagen, juego, titulo, valor, icono }) {
   return (
-    <div className="mod-fila">
+    <Link href={`/mods/${id}`} className="mod-fila">
       <img className="mod-fila__imagen" src={imagen} alt="" />
 
       <div className="mod-fila__info">
@@ -13,7 +13,7 @@ function ModFila({ imagen, juego, titulo, valor, icono }) {
           {valor}
         </span>
       </div>
-    </div>
+    </Link>
   )
 }
 
